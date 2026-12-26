@@ -1,0 +1,4 @@
+interface:
+  display_name: "Släktforskning"
+  short_description: "Trace Swedish ancestors and verify family relationships"
+  default_prompt: "Use $slaktforskning to trace a Swedish ancestor and explain the evidence for each relationship."

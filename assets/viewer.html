@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="sv">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Släktregister</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--green:#16554a;--ink:#203b35;--muted:#556c66;--line:#d6e0d9}
+body{margin:0;color:var(--ink);background:#faf9f5;font:16px/1.5 system-ui,sans-serif;overflow-wrap:anywhere}
+a{color:var(--green);text-underline-offset:.2em}
+h1,h2,p{margin:0 0 .65em}
+h1{font:normal clamp(1.9rem,4vw,2.7rem)/1.15 Georgia,serif}
+h2{font-size:1.04rem;margin-top:1.5em}
+header{background:var(--green);color:white;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 5vw}
+header a{color:white;font:1.45rem Georgia,serif;text-decoration:none}
+header small{text-align:right}
+main{display:grid;grid-template-columns:minmax(240px,30%) minmax(0,1fr);max-width:1180px;margin:auto}
+aside{padding:22px 18px;background:#f0f3ed}
+nav{display:flex;flex-direction:column;max-height:calc(100vh - 220px);overflow:auto}
+nav a{padding:10px 6px;border-bottom:1px solid var(--line);text-decoration:none}
+nav a:hover,nav a[aria-current]{background:#dce7dc}
+input,select{width:100%;margin-bottom:10px;padding:9px;border:1px solid #849d92;background:white;color:var(--ink);font:inherit;border-radius:4px}
+article{padding:clamp(20px,4vw,50px)}
+article>small,nav small{display:block;color:var(--muted)}
+article>small{margin-bottom:12px}
+section{padding:14px 0;border-top:1px solid var(--line)}
+section h2{margin:0 0 6px}
+.note{background:#f4eddc;padding:10px 14px}
+.citation{font-size:.92em;color:var(--muted);margin:6px 0}
+[hidden]{display:none}
+@media(max-width:640px){main{display:block}nav{max-height:155px}aside{padding:12px 18px}header{font-size:.88rem}}
+</style>
+<header><a href="$home">Släktregister</a><small>$summary</small></header>
+<main>
+<aside>
+<input type="search" id="query" aria-label="Sök i registret" placeholder="Sök namn, ort eller id">
+<select id="filter" aria-label="Visa poster"><option value="">Alla poster</option><option value="INDI">Personer</option><option value="SOUR">Källor</option></select>
+<nav aria-label="Register">$menu</nav>
+</aside>
+<div id="cards">$cards</div>
+</main>
+<script>
+const entries = [...document.querySelectorAll('nav a')];
+const query = document.getElementById('query');
+const filter = document.getElementById('filter');
+const home = document.querySelector('header a');
+function show() {
+  const id = decodeURIComponent((location.hash || home.hash).slice(1));
+  const card = document.getElementById(id) || document.querySelector('article');
+  for (const article of document.querySelectorAll('article')) article.hidden = article !== card;
+  for (const entry of entries) entry.toggleAttribute('aria-current', entry.hash === '#' + encodeURIComponent(card.id));
+  window.scrollTo(0, 0);
+}
+function search() {
+  const terms = query.value.toLocaleLowerCase('sv').trim().split(/\s+/);
+  for (const entry of entries) {
+    const text = (entry.textContent + ' ' + entry.dataset.places).toLocaleLowerCase('sv');
+    entry.hidden = (filter.value && entry.dataset.type !== filter.value) || !terms.every(t => text.includes(t));
+  }
+}
+query.addEventListener('input', search);
+filter.addEventListener('change', search);
+window.addEventListener('hashchange', show);
+show();
+</script>
+</html>
